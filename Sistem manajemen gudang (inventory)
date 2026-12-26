@@ -1,0 +1,243 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// CLASS KATEGORI
+class Kategori {
+public:
+    int id;
+    string nama;
+
+    Kategori(int i, string n) {
+        id = i;
+        nama = n;
+    }
+};
+
+// CLASS SUPPLIER
+class Supplier {
+public:
+    int id;
+    string nama;
+
+    Supplier(int i, string n) {
+        id = i;
+        nama = n;
+    }
+};
+
+// CLASS BARANG
+class Barang {
+public:
+    int id, stok, kategoriId, supplierId;
+    string nama;
+
+    Barang(int i, string n, int s, int k, int sp) {
+        id = i;
+        nama = n;
+        stok = s;
+        kategoriId = k;
+        supplierId = sp;
+    }
+
+    void tampil(vector<Kategori>& kategori,
+                vector<Supplier>& supplier) {
+
+        cout << id << " | "
+             << nama << " | Stok: " << stok
+             << " | Kategori: ";
+
+        bool ketemu = false;
+
+        for (int i = 0; i < kategori.size(); i++) {
+            if (kategori[i].id == kategoriId) {
+                cout << kategori[i].nama;
+                ketemu = true;
+                break;
+            }
+        }
+
+        if (!ketemu) cout << "Tidak diketahui";
+
+        cout << " | Supplier: ";
+
+        ketemu = false;
+
+        for (int i = 0; i < supplier.size(); i++) {
+            if (supplier[i].id == supplierId) {
+                cout << supplier[i].nama;
+                ketemu = true;
+                break;
+            }
+        }
+
+        if (!ketemu) cout << "Tidak diketahui";
+
+        cout << endl;
+    }
+};
+
+// PARENT CLASS TRANSAKSI
+class Transaksi {
+public:
+    virtual void proses(Barang &b, int jumlah) = 0;
+    virtual ~Transaksi() {}
+};
+
+// CHILD CLASS BARANG MASUK
+class BarangMasuk : public Transaksi {
+public:
+    void proses(Barang &b, int jumlah) override {
+
+        if (jumlah > 0) {
+            b.stok += jumlah;
+
+            cout << "\nBarang masuk berhasil!";
+            cout << "\nNama Barang: " << b.nama;
+            cout << "\nJumlah Masuk: " << jumlah;
+            cout << "\nStok Sekarang: " << b.stok << endl;
+        }
+        else {
+            cout << "Jumlah tidak valid!\n";
+        }
+    }
+};
+
+// CHILD CLASS BARANG KELUAR
+class BarangKeluar : public Transaksi {
+public:
+    void proses(Barang &b, int jumlah) override {
+
+        if (jumlah > 0 && jumlah <= b.stok) {
+            b.stok -= jumlah;
+
+            cout << "\nBarang keluar berhasil!";
+            cout << "\nNama Barang: " << b.nama;
+            cout << "\nJumlah Keluar: " << jumlah;
+            cout << "\nStok Sekarang: " << b.stok << endl;
+        }
+        else {
+            cout << "Stok tidak mencukupi atau jumlah tidak valid!\n";
+        }
+    }
+};
+
+// CLASS INVENTORY
+class Inventory {
+public:
+    vector<Kategori> kategori;
+    vector<Supplier> supplier;
+    vector<Barang> barang;
+
+    Inventory() {
+
+        // DATA KATEGORI
+        kategori.push_back(Kategori(1, "Elektronik"));
+        kategori.push_back(Kategori(2, "Aksesoris"));
+
+        // DATA SUPPLIER
+        supplier.push_back(Supplier(1, "PT Maju Jaya"));
+        supplier.push_back(Supplier(2, "CV Sumber Rejeki"));
+
+        // DATA BARANG
+        barang.push_back(Barang(1, "Laptop", 10, 1, 1));
+        barang.push_back(Barang(2, "Mouse", 20, 2, 2));
+        barang.push_back(Barang(3, "Keyboard", 15, 2, 1));
+    }
+
+    // MENAMPILKAN DATA BARANG
+    void tampilBarang() {
+
+        cout << "\n========== DATA BARANG ==========\n";
+
+        for (int i = 0; i < barang.size(); i++) {
+            barang[i].tampil(kategori, supplier);
+        }
+
+        cout << "=================================\n";
+    }
+
+    // MENAMPILKAN DATA KATEGORI
+    void tampilKategori() {
+
+        cout << "\n========== DATA KATEGORI ==========\n";
+
+        for (int i = 0; i < kategori.size(); i++) {
+            cout << kategori[i].id << " | "
+                 << kategori[i].nama << endl;
+        }
+    }
+
+    // MENAMPILKAN DATA SUPPLIER
+    void tampilSupplier() {
+
+        cout << "\n========== DATA SUPPLIER ==========\n";
+
+        for (int i = 0; i < supplier.size(); i++) {
+            cout << supplier[i].id << " | "
+                 << supplier[i].nama << endl;
+        }
+    }
+
+    // SIMULASI PROGRAM OTOMATIS
+    void simulasi() {
+
+        cout << "\n====================================\n";
+        cout << "       SISTEM MANAJEMEN GUDANG\n";
+        cout << "====================================\n";
+
+        // 1. MENAMPILKAN DATA BARANG AWAL
+        cout << "\n1. DATA BARANG AWAL";
+        tampilBarang();
+
+        // 2. MENAMPILKAN DATA KATEGORI
+        cout << "\n2. DATA KATEGORI";
+        tampilKategori();
+
+        // 3. MENAMPILKAN DATA SUPPLIER
+        cout << "\n\n3. DATA SUPPLIER";
+        tampilSupplier();
+
+        // 4. TRANSAKSI BARANG MASUK
+        cout << "\n\n4. TRANSAKSI BARANG MASUK";
+
+        BarangMasuk masuk;
+
+        // Laptop masuk 5 unit
+        masuk.proses(barang[0], 5);
+
+        // Keyboard masuk 10 unit
+        masuk.proses(barang[2], 10);
+
+        // 5. TRANSAKSI BARANG KELUAR
+        cout << "\n\n5. TRANSAKSI BARANG KELUAR";
+
+        BarangKeluar keluar;
+
+        // Mouse keluar 3 unit
+        keluar.proses(barang[1], 3);
+
+        // Laptop keluar 2 unit
+        keluar.proses(barang[0], 2);
+
+        // 6. MENAMPILKAN DATA AKHIR
+        cout << "\n\n6. DATA BARANG SETELAH TRANSAKSI";
+        tampilBarang();
+
+        cout << "\n====================================\n";
+        cout << " SIMULASI SELESAI\n";
+        cout << "====================================\n";
+    }
+};
+
+// MAIN PROGRAM
+int main() {
+
+    Inventory gudang;
+
+    // Menjalankan simulasi secara otomatis
+    gudang.simulasi();
+
+    return 0;
+}
